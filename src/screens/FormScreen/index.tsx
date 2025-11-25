@@ -1,47 +1,68 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { View, TextInput, Text, TouchableOpacity } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
+import { useForm, Controller } from 'react-hook-form';
 
 import { styles } from './styles';
 
 export default function FormScreen() {
   const navigation = useNavigation();
 
-  const [nome, setNome] = useState('');
-  const [email, setEmail] = useState('');
+  const { control, handleSubmit, reset } = useForm({
+    defaultValues: {
+      nome: '',
+      email: '',
+    }
+  });
 
-  const handleSave = async () => {
-    const newData = { nome, email };
-
+  const handleSave = async (formData: any) => {
     const saved = await AsyncStorage.getItem('@forms');
     const list = saved ? JSON.parse(saved) : [];
 
-    const updatedList = [...list, newData];
+    const updatedList = [...list, formData];
     await AsyncStorage.setItem('@forms', JSON.stringify(updatedList));
 
+    reset();
     navigation.goBack();
   };
 
   return (
     <View style={styles.container}>
       <Text style={styles.label}>Nome</Text>
-      <TextInput
-        style={styles.input}
-        placeholder="Digite o nome"
-        value={nome}
-        onChangeText={setNome}
+
+      <Controller
+        control={control}
+        name="nome"
+        render={({ field: { onChange, value } }) => (
+          <TextInput
+            style={styles.input}
+            placeholder="Digite o nome"
+            value={value}
+            onChangeText={onChange}
+          />
+        )}
       />
 
       <Text style={styles.label}>Email</Text>
-      <TextInput
-        style={styles.input}
-        placeholder="Digite o email"
-        value={email}
-        onChangeText={setEmail}
+
+      <Controller
+        control={control}
+        name="email"
+        render={({ field: { onChange, value } }) => (
+          <TextInput
+            style={styles.input}
+            placeholder="Digite o email"
+            value={value}
+            onChangeText={onChange}
+          />
+        )}
       />
 
-      <TouchableOpacity style={styles.button} onPress={handleSave}>
+      <TouchableOpacity
+        style={styles.button}
+        onPress={handleSubmit(handleSave)}
+      >
         <Text style={styles.buttonText}>Salvar</Text>
       </TouchableOpacity>
     </View>
